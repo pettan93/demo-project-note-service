@@ -3,7 +3,9 @@ package com.kalas.interview.printapp.web;
 import com.kalas.interview.printapp.service.JobService;
 import com.kalas.interview.printapp.web.dto.CreateJobRequest;
 import com.kalas.interview.printapp.web.dto.JobResponse;
+
 import jakarta.validation.Valid;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -40,6 +42,12 @@ public class JobController {
     @GetMapping("/{id}")
     public ResponseEntity<JobResponse> getJob(@PathVariable Long id) {
         JobResponse response = jobService.getJobById(id);
+        return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/title")
+    public ResponseEntity<JobResponse> updateJobTitle(@PathVariable Long id, @RequestBody JobResponse request) {
+        JobResponse response = jobService.updateJobTitle(id, request);
         return ResponseEntity.ok(response);
     }
 }
