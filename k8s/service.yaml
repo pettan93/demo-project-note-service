@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: printapp
+  labels:
+    app: printapp
+spec:
+  type: ClusterIP
+  selector:
+    app: printapp
+  ports:
+    - port: 8080
+      targetPort: 8080
+      protocol: TCP
+      name: http
