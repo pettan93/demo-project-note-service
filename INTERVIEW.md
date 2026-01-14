@@ -116,8 +116,8 @@ Supports:
 ### TenantInterceptor
 - Runs on every request (before controller)
 - Extracts `X-Tenant-Id` header
-- Validates it's a valid UUID
-- Returns 400 if missing or invalid
+- Validates it's a valid UUID and exists in the database
+- Returns 400 if missing, invalid, or unknown tenant
 
 ### TenantContext
 - ThreadLocal storage of current tenant UUID
@@ -141,11 +141,13 @@ src/main/java/com/kalas/interview/printapp/
 │   ├── TenantInterceptor.java        # Request interceptor
 │   └── WebConfig.java                # Interceptor registration
 ├── domain/
+│   ├── TenantEntity.java             # @Entity for tenant
 │   ├── UserEntity.java               # @Entity for app_user
 │   ├── PrinterEntity.java            # @Entity for printer
 │   ├── PrintJobEntity.java           # @Entity for print_job
 │   └── JobStatus.java                # Enum
 ├── repository/
+│   ├── TenantRepository.java         # JpaRepository for tenant validation
 │   ├── UserRepository.java           # JpaRepository
 │   ├── PrinterRepository.java        # JpaRepository
 │   └── PrintJobRepository.java       # JpaRepository + custom queries
@@ -202,6 +204,7 @@ All errors return JSON:
 **Common Error Codes:**
 - `MISSING_TENANT` - No X-Tenant-Id header (400)
 - `INVALID_TENANT` - Invalid UUID format (400)
+- `UNKNOWN_TENANT` - Tenant not found in database (400)
 - `NOT_FOUND` - Resource not found or wrong tenant (404)
 - `BAD_REQUEST` - Invalid request data (400)
 - `VALIDATION_ERROR` - Field validation failed (400)
