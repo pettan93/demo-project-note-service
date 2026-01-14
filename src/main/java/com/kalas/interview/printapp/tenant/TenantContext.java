@@ -5,8 +5,6 @@ import java.util.UUID;
 /**
  * Thread-local storage for the current tenant ID.
  *
- * <p>The tenant is set once per request by {@link TenantInterceptor#preHandle}
- * and automatically cleared by {@link TenantInterceptor#afterCompletion}.
  */
 public class TenantContext {
 
