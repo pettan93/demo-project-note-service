@@ -65,14 +65,6 @@ A multi-tenant print job management service. This document helps you orient your
 - All queries are automatically scoped by `tenant_id`
 - Database enforces referential integrity through foreign keys
 
-### Job Status Flow
-
-```
-QUEUED → PRINTING → COMPLETED
-              ↓
-           FAILED
-```
-
 ## API Endpoints
 
 **Key Concept:** Every API request requires an `X-Tenant-Id` header. All data is isolated by tenant.
@@ -85,9 +77,10 @@ Base path: `/api`
 | GET    | `/api/jobs`      | List jobs (with filters)       | X-Tenant-Id  |
 | GET    | `/api/jobs/{id}` | Get a specific job             | X-Tenant-Id  |
 
-### Example Request
+### Example Requests
 
 ```bash
+# Create a new print job
 curl -X POST http://localhost:8080/api/jobs \
   -H "X-Tenant-Id: 123e4567-e89b-12d3-a456-426614174000" \
   -H "Content-Type: application/json" \
@@ -97,6 +90,65 @@ curl -X POST http://localhost:8080/api/jobs \
     "title": "Quarterly Report",
     "pages": 25
   }'
+```
+
+Response:
+```json
+{
+  "id": 6,
+  "userId": 1,
+  "printerId": 1,
+  "title": "Quarterly Report",
+  "pages": 25,
+  "status": "QUEUED",
+  "createdAt": "2026-01-14T10:30:00Z"
+}
+```
+
+```bash
+# List all jobs
+curl -X GET http://localhost:8080/api/jobs \
+  -H "X-Tenant-Id: 123e4567-e89b-12d3-a456-426614174000"
+```
+
+Response:
+```json
+{
+  "content": [
+    {
+      "id": 1,
+      "userId": 1,
+      "printerId": 1,
+      "title": "Quarterly Report Q4 2023",
+      "pages": 25,
+      "status": "COMPLETED",
+      "createdAt": "2026-01-12T10:00:00Z"
+    }
+  ],
+  "totalElements": 5,
+  "totalPages": 1,
+  "size": 20,
+  "number": 0
+}
+```
+
+```bash
+# Get a specific job by ID
+curl -X GET http://localhost:8080/api/jobs/1 \
+  -H "X-Tenant-Id: 123e4567-e89b-12d3-a456-426614174000"
+```
+
+Response:
+```json
+{
+  "id": 1,
+  "userId": 1,
+  "printerId": 1,
+  "title": "Quarterly Report Q4 2023",
+  "pages": 25,
+  "status": "COMPLETED",
+  "createdAt": "2026-01-12T10:00:00Z"
+}
 ```
 
 ### Filtering & Pagination
