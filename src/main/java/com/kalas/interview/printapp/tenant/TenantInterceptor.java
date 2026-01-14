@@ -1,6 +1,7 @@
 package com.kalas.interview.printapp.tenant;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.kalas.interview.printapp.repository.TenantRepository;
 import com.kalas.interview.printapp.web.error.ErrorResponse;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -17,6 +18,11 @@ public class TenantInterceptor implements HandlerInterceptor {
 
     private static final String TENANT_HEADER = "X-Tenant-Id";
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final TenantRepository tenantRepository;
+
+    public TenantInterceptor(TenantRepository tenantRepository) {
+        this.tenantRepository = tenantRepository;
+    }
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
@@ -29,6 +35,12 @@ public class TenantInterceptor implements HandlerInterceptor {
 
         try {
             UUID tenantId = UUID.fromString(tenantIdHeader);
+
+            if (!tenantRepository.existsById(tenantId)) {
+                writeError(response, "UNKNOWN_TENANT", "Tenant not found");
+                return false;
+            }
+
             TenantContext.setTenantId(tenantId);
             return true;
         } catch (IllegalArgumentException e) {
