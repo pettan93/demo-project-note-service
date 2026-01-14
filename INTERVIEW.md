@@ -4,9 +4,7 @@ A multi-tenant print job management service. This document helps you orient your
 
 ## Overview
 
-**Purpose:** Manage print jobs for multiple tenants in a single application instance.
-
-**Key Concept:** Every API request requires an `X-Tenant-Id` header. All data is isolated by tenant.
+**Purpose:** Manage print jobs for multiple tenants in a single application instance. Create a new print job. List jobs. Get a specific job.
 
 ## Tech Stack
 
@@ -76,6 +74,8 @@ QUEUED → PRINTING → COMPLETED
 ```
 
 ## API Endpoints
+
+**Key Concept:** Every API request requires an `X-Tenant-Id` header. All data is isolated by tenant.
 
 Base path: `/api`
 
@@ -175,22 +175,6 @@ Located in `src/main/resources/db/migration/`
 
 Flyway runs automatically on startup.
 
-## Sample Data
-
-**Demo Tenant:** "Demo Company" (ID: `123e4567-e89b-12d3-a456-426614174000`)
-
-**Users:**
-- Alice Johnson (alice@example.com)
-- Bob Smith (bob@example.com)
-- Carol Williams (carol@example.com)
-
-**Printers:**
-- Office Printer 1 (Floor 1)
-- Office Printer 2 (Floor 2)
-- Color Printer (Floor 1)
-
-**Print Jobs:** 5 jobs in various statuses (COMPLETED, PRINTING, QUEUED, FAILED)
-
 ## Error Handling
 
 All errors return JSON:
@@ -208,7 +192,6 @@ All errors return JSON:
 - `NOT_FOUND` - Resource not found or wrong tenant (404)
 - `BAD_REQUEST` - Invalid request data (400)
 - `VALIDATION_ERROR` - Field validation failed (400)
-
 
 
 **Application runs on:** http://localhost:8080
