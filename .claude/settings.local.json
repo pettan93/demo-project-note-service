@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl:*)",
+      "Bash(chmod:*)",
+      "Bash(export JAVA_HOME=/c/java/java-21:*)",
+      "Bash(export PATH=$JAVA_HOME/bin:$PATH)",
+      "Bash(./mvnw clean package:*)",
+      "Bash(psql:*)",
+      "Bash(docker --version:*)",
+      "Bash(docker run:*)",
+      "Bash(export SPRING_DATASOURCE_URL:*)",
+      "Bash(export SPRING_DATASOURCE_USERNAME:*)",
+      "Bash(export SPRING_DATASOURCE_PASSWORD=\"postgres\")",
+      "Bash(java:*)",
+      "Bash(python -m json.tool:*)",
+      "Bash(pgrep:*)",
+      "Bash(tasklist:*)",
+      "Bash(taskkill:*)",
+      "Bash(docker exec:*)"
+    ]
+  }
+}
