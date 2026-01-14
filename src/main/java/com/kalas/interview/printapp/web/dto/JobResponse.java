@@ -13,6 +13,8 @@ public class JobResponse {
     private Integer pages;
     private JobStatus status;
     private OffsetDateTime createdAt;
+    private String userDisplayName;
+    private String printerName;
 
     public JobResponse() {
     }
@@ -25,6 +27,18 @@ public class JobResponse {
         this.pages = pages;
         this.status = status;
         this.createdAt = createdAt;
+    }
+
+    public JobResponse(Long id, Long userId, Long printerId, String title, Integer pages, JobStatus status, OffsetDateTime createdAt, String userDisplayName, String printerName) {
+        this.id = id;
+        this.userId = userId;
+        this.printerId = printerId;
+        this.title = title;
+        this.pages = pages;
+        this.status = status;
+        this.createdAt = createdAt;
+        this.userDisplayName = userDisplayName;
+        this.printerName = printerName;
     }
 
     public Long getId() {
@@ -81,5 +95,21 @@ public class JobResponse {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getUserDisplayName() {
+        return userDisplayName;
+    }
+
+    public void setUserDisplayName(String userDisplayName) {
+        this.userDisplayName = userDisplayName;
+    }
+
+    public String getPrinterName() {
+        return printerName;
+    }
+
+    public void setPrinterName(String printerName) {
+        this.printerName = printerName;
     }
 }
