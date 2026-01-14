@@ -141,13 +141,11 @@ src/main/java/com/kalas/interview/printapp/
 │   ├── TenantInterceptor.java        # Request interceptor
 │   └── WebConfig.java                # Interceptor registration
 ├── domain/
-│   ├── TenantEntity.java             # @Entity for tenant
 │   ├── UserEntity.java               # @Entity for app_user
 │   ├── PrinterEntity.java            # @Entity for printer
 │   ├── PrintJobEntity.java           # @Entity for print_job
 │   └── JobStatus.java                # Enum
 ├── repository/
-│   ├── TenantRepository.java         # JpaRepository
 │   ├── UserRepository.java           # JpaRepository
 │   ├── PrinterRepository.java        # JpaRepository
 │   └── PrintJobRepository.java       # JpaRepository + custom queries
