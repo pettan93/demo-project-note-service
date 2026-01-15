@@ -174,7 +174,6 @@ Supports:
 ### TenantContext
 - ThreadLocal storage of current tenant UUID
 - Service layer reads tenant from context
-- Automatically cleared after request completes
 
 ### Repository Layer
 All queries include tenant scoping:
