@@ -36,9 +36,3 @@ CREATE TABLE print_job (
     created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_print_job_tenant FOREIGN KEY (tenant_id) REFERENCES tenant(id)
 );
-
--- Create indexes for efficient tenant-scoped queries
-CREATE INDEX idx_print_job_tenant_created ON print_job(tenant_id, created_at DESC);
-CREATE INDEX idx_print_job_tenant_status ON print_job(tenant_id, status);
-CREATE INDEX idx_print_job_tenant_user ON print_job(tenant_id, user_id);
-CREATE INDEX idx_print_job_tenant_printer ON print_job(tenant_id, printer_id);
