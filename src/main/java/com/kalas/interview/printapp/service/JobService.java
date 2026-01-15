@@ -11,6 +11,8 @@ import com.kalas.interview.printapp.tenant.TenantContext;
 import com.kalas.interview.printapp.web.dto.CreateJobRequest;
 import com.kalas.interview.printapp.web.dto.JobResponse;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,6 +22,8 @@ import java.util.UUID;
 
 @Service
 public class JobService {
+
+    private static final Logger logger = LoggerFactory.getLogger(JobService.class);
 
     private final PrintJobRepository printJobRepository;
     private final UserRepository userRepository;
