@@ -18,7 +18,4 @@ public class TenantContext {
         return tenantId.get();
     }
 
-    public static void clear() {
-        tenantId.remove();
-    }
 }
