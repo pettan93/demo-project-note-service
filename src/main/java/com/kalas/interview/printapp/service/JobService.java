@@ -10,6 +10,7 @@ import com.kalas.interview.printapp.repository.UserRepository;
 import com.kalas.interview.printapp.tenant.TenantContext;
 import com.kalas.interview.printapp.web.dto.CreateJobRequest;
 import com.kalas.interview.printapp.web.dto.JobResponse;
+import com.kalas.interview.printapp.web.error.ApiExceptionHandler;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -114,6 +115,39 @@ public class JobService {
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
 
         return mapToResponse(job);
+    }
+
+    /**
+     * Processes a print job asynchronously.
+     *
+     * @param id
+     *         the job ID
+     * @throws ResourceNotFoundException
+     *         if job doesn't exist
+     */
+    public void processJob(Long id) {
+        // Start background processing
+        new Thread(() -> {
+            try {
+                logger.info("Processing Job {} - Start", id);
+
+                Thread.sleep(2000);
+
+                UUID tenantId = TenantContext.getTenantId();
+
+                PrintJobEntity job = printJobRepository.findByTenantIdAndId(tenantId, id)
+                        .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
+                job.setStatus(JobStatus.COMPLETED);
+                printJobRepository.save(job);
+
+                logger.info("Processing Job {} - Done", id);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                logger.warn("Processing Job {} - Interrupted", id);
+            } catch (ResourceNotFoundException e) {
+                logger.error("Processing Job {} - Job not found: {}", id, e.getMessage());
+            }
+        }).start();
     }
 
     private JobResponse mapToResponse(PrintJobEntity job) {

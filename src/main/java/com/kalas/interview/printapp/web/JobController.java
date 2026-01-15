@@ -42,4 +42,10 @@ public class JobController {
         JobResponse response = jobService.getJobById(id);
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/{id}/process")
+    public ResponseEntity<Void> processJob(@PathVariable Long id) {
+        jobService.processJob(id);
+        return ResponseEntity.accepted().build();
+    }
 }
