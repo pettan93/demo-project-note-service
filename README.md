@@ -221,7 +221,7 @@ src/main/java/com/kalas/interview/printapp/
 
 Located in `src/main/resources/db/migration/`
 
-- **V1__init.sql** - Creates 4 tables (tenant, app_user, printer, print_job) with foreign key constraints and indexes
+- **V1__init.sql** - Creates 4 tables (tenant, app_user, printer, print_job) with foreign key constraints
 - **V2__seed.sql** - Inserts demo tenant and sample data
 
 Flyway runs automatically on startup.
@@ -235,15 +235,6 @@ All errors return JSON:
   "message": "Human-readable message"
 }
 ```
-
-**Common Error Codes:**
-- `MISSING_TENANT` - No X-Tenant-Id header (400)
-- `INVALID_TENANT` - Invalid UUID format (400)
-- `UNKNOWN_TENANT` - Tenant not found in database (400)
-- `NOT_FOUND` - Resource not found or wrong tenant (404)
-- `BAD_REQUEST` - Invalid request data (400)
-- `VALIDATION_ERROR` - Field validation failed (400)
-
 
 **Application runs on:** http://localhost:8080
 **All endpoints require:** `X-Tenant-Id` header
