@@ -2,6 +2,8 @@ package com.kalas.interview.printapp.service;
 
 import com.kalas.interview.printapp.domain.JobStatus;
 import com.kalas.interview.printapp.domain.PrintJobEntity;
+import com.kalas.interview.printapp.domain.PrinterEntity;
+import com.kalas.interview.printapp.domain.UserEntity;
 import com.kalas.interview.printapp.exception.BadRequestException;
 import com.kalas.interview.printapp.exception.ResourceNotFoundException;
 import com.kalas.interview.printapp.repository.PrintJobRepository;
@@ -14,11 +16,17 @@ import com.kalas.interview.printapp.web.dto.JobResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.OffsetDateTime;
+import java.util.Comparator;
+import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Service
 public class JobService {
@@ -75,27 +83,59 @@ public class JobService {
      *         optional filter by user ID
      * @param printerId
      *         optional filter by printer ID
+     * @param includeDetails
+     *         whether to include userDisplayName and printerName
+     * @param sortBy
+     *         optional sort field: createdAt, user, or printer
      * @param pageable
      *         pagination and sorting parameters
      * @return page of jobs matching the filters
      */
-    public Page<JobResponse> listJobs(String status, Long userId, Long printerId, Pageable pageable) {
+    public Page<JobResponse> listJobs(String status, Long userId, Long printerId, boolean includeDetails, String sortBy, Pageable pageable) {
         UUID tenantId = TenantContext.getTenantId();
+        JobStatus jobStatus = parseStatus(status);
 
-        JobStatus jobStatus = null;
-        if (status != null && !status.isBlank()) {
-            try {
-                jobStatus = JobStatus.valueOf(status.toUpperCase());
-            } catch (IllegalArgumentException e) {
-                throw new BadRequestException("Invalid status: " + status);
-            }
-        }
+        boolean sortByRelatedEntity = "user".equals(sortBy) || "printer".equals(sortBy);
+        boolean needsDetails = includeDetails || sortByRelatedEntity;
+
+        Pageable dbPageable = sortByRelatedEntity
+                ? PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("createdAt").descending())
+                : pageable;
 
         Page<PrintJobEntity> jobs = printJobRepository.findByTenantIdWithFilters(
-                tenantId, jobStatus, userId, printerId, pageable
+                tenantId, jobStatus, userId, printerId, dbPageable
         );
 
-        return jobs.map(this::mapToResponse);
+        List<JobResponse> responses = jobs.getContent().stream()
+                .map(job -> needsDetails ? mapToResponseWithDetails(job, tenantId) : mapToResponse(job))
+                .collect(Collectors.toList());
+
+        sortIfNeeded(responses, sortBy);
+
+        return new PageImpl<>(responses, pageable, jobs.getTotalElements());
+    }
+
+    private JobStatus parseStatus(String status) {
+        if (status == null || status.isBlank()) {
+            return null;
+        }
+        try {
+            return JobStatus.valueOf(status.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Invalid status: " + status);
+        }
+    }
+
+    private void sortIfNeeded(List<JobResponse> responses, String sortBy) {
+        if ("user".equals(sortBy)) {
+            responses.sort(Comparator.comparing(
+                    JobResponse::getUserDisplayName,
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+        } else if ("printer".equals(sortBy)) {
+            responses.sort(Comparator.comparing(
+                    JobResponse::getPrinterName,
+                    Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)));
+        }
     }
 
     /**
@@ -125,6 +165,33 @@ public class JobService {
                 job.getPages(),
                 job.getStatus(),
                 job.getCreatedAt()
+        );
+    }
+
+    private JobResponse mapToResponseWithDetails(PrintJobEntity job, UUID tenantId) {
+        String userDisplayName = null;
+        String printerName = null;
+
+        UserEntity user = userRepository.findByTenantIdAndId(tenantId, job.getUserId()).orElse(null);
+        if (user != null) {
+            userDisplayName = user.getDisplayName();
+        }
+
+        PrinterEntity printer = printerRepository.findByTenantIdAndId(tenantId, job.getPrinterId()).orElse(null);
+        if (printer != null) {
+            printerName = printer.getName();
+        }
+
+        return new JobResponse(
+                job.getId(),
+                job.getUserId(),
+                job.getPrinterId(),
+                job.getTitle(),
+                job.getPages(),
+                job.getStatus(),
+                job.getCreatedAt(),
+                userDisplayName,
+                printerName
         );
     }
 }

@@ -31,9 +31,11 @@ public class JobController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) Long userId,
             @RequestParam(required = false) Long printerId,
+            @RequestParam(defaultValue = "true") boolean includeDetails,
+            @RequestParam(required = false) String sortBy,
             Pageable pageable
     ) {
-        Page<JobResponse> jobs = jobService.listJobs(status, userId, printerId, pageable);
+        Page<JobResponse> jobs = jobService.listJobs(status, userId, printerId, includeDetails, sortBy, pageable);
         return ResponseEntity.ok(jobs);
     }
 
