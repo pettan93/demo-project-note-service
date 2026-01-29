@@ -116,6 +116,18 @@ public class JobService {
         return mapToResponse(job);
     }
 
+    public JobResponse updateJobTitle(Long id, JobResponse request) {
+
+        PrintJobEntity job = printJobRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Job not found"));
+
+        job.setTitle(request.getTitle());
+
+
+        PrintJobEntity saved = printJobRepository.save(job);
+        return mapToResponse(saved);
+    }
+
     private JobResponse mapToResponse(PrintJobEntity job) {
         return new JobResponse(
                 job.getId(),
